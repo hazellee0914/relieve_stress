@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>스트레스 터뜨리기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="script.js"></script>
+  </head>
+  <body>
+    <!-- ============================================================
+    스트레스 터뜨리기
+    구조: header(점수/시간) · main(게임 무대/시작·종료 화면)
+          footer(하단 도시 장식)
+    ============================================================ -->
+    <div class="phone" id="game">
+      <!-- 배경 장식: 별, 해/달, 구름 (읽어줄 내용이 없어 aria-hidden) -->
+      <div class="background" aria-hidden="true">
+        <div class="stars"></div>
+        <div class="orb"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+      </div>
+
+      <!-- header: 상단 점수 · 소리 버튼 · 남은 시간 · 속도 배지 -->
+      <header class="hud">
+        <div class="hud-row">
+          <div class="stat">
+            <div class="label">점수</div>
+            <div class="value" id="scoreVal">0</div>
+          </div>
+          <button class="mute" id="muteBtn" type="button" aria-pressed="false">
+            소리 켬
+          </button>
+          <div class="stat time" id="timeStat">
+            <div class="label">남은 시간</div>
+            <div class="value"><span id="timeVal">30</span>초</div>
+          </div>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+        <div class="speed-row">
+          <span class="speed-badge" id="speedBadge">속도 ×1.1</span>
+        </div>
+      </header>
+
+      <!-- main: 게임의 핵심 영역 -->
+      <main>
+        <!-- 풍선이 떠오르는 무대 (JS가 여기에 풍선을 만듭니다) -->
+        <section id="stage" aria-label="풍선이 떠오르는 게임 화면"></section>
+        <div id="fx" aria-hidden="true"></div>
+
+        <!-- 콤보와 속도 UP 알림 -->
+        <div class="combo" id="comboEl"></div>
+        <div class="speed-toast" id="speedToast" aria-live="polite"></div>
+
+        <!-- 시작 화면: 제목, 규칙, 시작 버튼 -->
+        <section class="overlay" id="startOverlay">
+          <div class="card">
+            <div class="mini-balloons" aria-hidden="true">
+              <span
+                class="mini"
+                style="background: linear-gradient(155deg, #ff8a8e, #ff5a5f)"
+                >야근</span
+              >
+              <span
+                class="mini"
+                style="background: linear-gradient(155deg, #5ec8d8, #2a9db8)"
+                >잔소리</span
+              >
+              <span
+                class="mini"
+                style="background: linear-gradient(155deg, #b79bff, #7c5cd6)"
+                >카드값</span
+              >
+            </div>
+            <h1>스트레스<br /><span class="pop-word">터뜨리기</span></h1>
+            <p class="sub">
+              삶에 지친 현대인을 위한 30초.<br />생각은 잠시 끄고, 떠오르는
+              풍선을 톡톡 터뜨려요.
+            </p>
+            <div class="rules">
+              <div class="rule">
+                <span class="dot normal"></span
+                ><span>스트레스 풍선은 한 번 톡 — <b>10점</b></span>
+              </div>
+              <div class="rule">
+                <span class="dot big"></span
+                ><span>큰 풍선은 두 번 톡톡 — <b>25점</b></span>
+              </div>
+              <div class="rule">
+                <span class="dot gold"></span
+                ><span>황금 풍선은 <b>30점 + 1초</b> 보너스</span>
+              </div>
+              <div class="rule">
+                <span class="dot speed"></span
+                ><span>점점 빨라져요 — <b>마지막 5초 폭주</b></span>
+              </div>
+            </div>
+            <button class="big-btn" id="startBtn" type="button">
+              30초 시작하기
+            </button>
+          </div>
+        </section>
+
+        <!-- 종료 화면: 등급, 최종 점수, 통계, 한풀이 한마디 -->
+        <section class="overlay" id="endOverlay" hidden>
+          <div class="card">
+            <p class="grade" id="gradeEl">스트레스 반쯤 날림</p>
+            <p class="final-score">
+              <span id="finalScore">0</span><small> 점</small>
+            </p>
+            <div class="stats">
+              <div class="box">
+                <div class="n" id="statPopped">0개</div>
+                <div class="t">터뜨린 풍선</div>
+              </div>
+              <div class="box">
+                <div class="n" id="statCombo">0</div>
+                <div class="t">최고 콤보</div>
+              </div>
+            </div>
+            <div class="hanpuri">
+              <div class="tag">한풀이 한마디</div>
+              <div class="line" id="hanpuriLine"></div>
+            </div>
+            <button class="big-btn" id="retryBtn" type="button">
+              한 번 더 터뜨리기
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- footer: 화면 아래 도시 실루엣 장식 -->
+      <footer aria-label="버티는 하루">
+        <svg
+          class="city"
+          viewBox="0 0 640 170"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            class="b1"
+            d="M0 170V96h52V60h44v50h38V44h52v66h40V78h48v32h42V52h50v58h38V84h46v26h44V64h50v46h42V88h54v82z"
+          />
+          <path
+            class="b2"
+            d="M0 170v-44h64v-26h54v34h58V96h62v38h56V104h60v30h58v-40h62v40h58V100h60v34h48v36z"
+          />
+          <g class="win">
+            <rect x="66" y="74" width="7" height="9" />
+            <rect x="82" y="92" width="7" height="9" />
+            <rect x="148" y="60" width="7" height="9" />
+            <rect x="164" y="80" width="7" height="9" />
+            <rect x="244" y="92" width="7" height="9" />
+            <rect x="330" y="68" width="7" height="9" />
+            <rect x="346" y="88" width="7" height="9" />
+            <rect x="428" y="98" width="7" height="9" />
+            <rect x="510" y="80" width="7" height="9" />
+            <rect x="526" y="98" width="7" height="9" />
+            <rect x="96" y="122" width="7" height="9" />
+            <rect x="210" y="128" width="7" height="9" />
+            <rect x="392" y="124" width="7" height="9" />
+            <rect x="566" y="126" width="7" height="9" />
+            <rect x="20" y="112" width="7" height="9" />
+            <rect x="292" y="118" width="7" height="9" />
+            <rect x="474" y="116" width="7" height="9" />
+            <rect x="606" y="108" width="7" height="9" />
+          </g>
+        </svg>
+      </footer>
+    </div>
+  </body>
+</html>
